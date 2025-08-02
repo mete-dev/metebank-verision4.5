@@ -1,0 +1,316 @@
+import React, { useState, createContext, useContext, useMemo, useEffect } from 'react';
+
+// --- ICONS (Heroicons & Custom) ---
+const UserCircleIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>);
+const LockClosedIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>);
+const BellIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" /></svg>);
+const ArrowUpTrayIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" /></svg>);
+const ArrowDownTrayIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M15 12 12 15m0 0L9 12m3 3V2.25" /></svg>);
+const ArrowPathRoundedSquareIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 11.667 0l3.181-3.183m-4.991-2.691v4.992h-4.992m0 0h4.992m-4.992 0-3.181-3.183a8.25 8.25 0 0 1 11.667 0l3.181 3.183" /></svg>);
+const QrCodeIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.5a.75.75 0 0 0-.75.75v2.25c0 .414.336.75.75.75h2.25a.75.75 0 0 0 .75-.75V5.25a.75.75 0 0 0-.75-.75H3.75Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 16.5a.75.75 0 0 0-.75.75v2.25c0 .414.336.75.75.75h2.25a.75.75 0 0 0 .75-.75v-2.25a.75.75 0 0 0-.75-.75H3.75Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 3.75a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-.75.75h-2.25a.75.75 0 0 1-.75-.75V4.5a.75.75 0 0 1 .75-.75h2.25Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 16.5a.75.75 0 0 0-.75.75v2.25c0 .414.336.75.75.75h2.25a.75.75 0 0 0 .75-.75v-2.25a.75.75 0 0 0-.75-.75h-2.25Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M17.25 9.75h.75a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-.75.75h-.75m-9 2.25h.75a.75.75 0 0 0 .75-.75v-3a.75.75 0 0 0-.75-.75h-.75M9 12.75h6" /></svg>);
+const WalletIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M21 12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12m18 0v-2.25A2.25 2.25 0 0 0 18.75 7.5H5.25A2.25 2.25 0 0 0 3 9.75v2.25m18 0v-2.25a2.25 2.25 0 0 0-2.25-2.25H5.25a2.25 2.25 0 0 0-2.25 2.25v2.25m16.5 0h.008v.008h-.008v-.008Zm-3 0h.008v.008h-.008v-.008Z" /></svg>);
+const CreditCardIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h6m3-3.75l-3 3m3 0l-3-3m-3.75 6.75h16.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v10.5a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>);
+const CheckCircleIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>);
+const FaceSmileIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9.75h.008v.008H9V9.75Zm6 0h.008v.008H15V9.75Z" /></svg>);
+const BuildingLibraryIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" /></svg>);
+const BriefcaseIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M20.25 14.15v4.075c0 1.313-.972 2.513-2.25 2.763-1.278.25-2.543-.338-3.398-1.41a4.5 4.5 0 0 0-6.208 0c-.855 1.072-2.12.66-3.398-1.41-1.278-.25-2.25-1.45-2.25-2.763v-4.075a3.375 3.375 0 0 1 .868-2.274c.258-.34.6-.632.986-.87a48.441 48.441 0 0 1 11.996 0c.386.238.728.53.986.87a3.375 3.375 0 0 1 .868 2.274Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M12 12.75h.008v.008H12v-.008Z" /></svg>);
+const ClockIcon = (props) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>);
+
+
+// --- MOCK DATA & CONTEXT ---
+const generateAccountNumber = () => Math.floor(1000000000 + Math.random() * 9000000000).toString();
+const initialUsers = [
+  { id: 1, username: 'budi', password: 'password123', pin: '123456', name: 'Budi Santoso', balance: 5000000, accountNumber: '1029384756', email: 'budi.s@example.com', phone: '081234567890' },
+  { id: 2, username: 'ani', password: 'password123', pin: '123456', name: 'Ani Lestari', balance: 7500000, accountNumber: '2039485761', email: 'ani.l@example.com', phone: '081234567891' },
+  { id: 3, username: 'citra', password: 'password123', pin: '123456', name: 'Citra Dewi', balance: 3200000, accountNumber: '3049586712', email: 'citra.d@example.com', phone: '081234567892' },
+];
+const initialTransactions = [
+  { id: 1, userId: 1, date: '2025-07-28T10:00:00Z', description: 'Gaji Bulanan', amount: 4500000, type: 'credit', fee: 0 },
+  { id: 2, userId: 1, date: '2025-07-29T11:30:00Z', description: 'Bayar Listrik', amount: -350000, type: 'debit', fee: 0 },
+  { id: 3, userId: 1, date: '2025-07-30T15:00:00Z', description: 'Transfer ke Ani Lestari', amount: -1000000, type: 'debit', fee: 0 },
+];
+const ADMIN_FEE_DEFAULT = 2500;
+const ADMIN_FEE_EMONEY = 1500;
+
+const BankingContext = createContext();
+
+const BankingProvider = ({ children }) => {
+  const [users, setUsers] = useState(initialUsers);
+  const [transactions, setTransactions] = useState(initialTransactions);
+  const [notifications, setNotifications] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [error, setError] = useState('');
+  const [currentView, setCurrentView] = useState('login');
+  const [lastReceipt, setLastReceipt] = useState(null);
+  const [pendingTransaction, setPendingTransaction] = useState(null);
+
+  const navigate = (view) => setCurrentView(view);
+
+  const addNotification = (userId, title, message) => {
+    const newNotification = { id: Date.now(), userId, title, message, date: new Date().toISOString(), read: false };
+    setNotifications(prev => [newNotification, ...prev]);
+  };
+
+  const markNotificationsAsRead = (userId) => {
+    setNotifications(prev => prev.map(n => (n.userId === userId ? { ...n, read: true } : n)));
+  };
+
+  const login = (username, password) => {
+    setError('');
+    const user = users.find(u => u.username === username && u.password === password);
+    if (user) { 
+        setCurrentUser(user); 
+        navigate('dashboard'); 
+        addNotification(user.id, 'Login Berhasil', 'Anda berhasil masuk ke akun Anda.');
+        return true; 
+    }
+    setError('Username atau password salah.'); return false;
+  };
+
+  const register = (userData) => {
+    setError('');
+    if (users.some(u => u.username === userData.username || u.email === userData.email)) { 
+        setError('Username atau Email sudah digunakan.'); return false; 
+    }
+    const newUser = { id: Date.now(), ...userData, balance: 0, accountNumber: generateAccountNumber() };
+    setUsers(prev => [...prev, newUser]); 
+    setCurrentUser(newUser); 
+    navigate('dashboard'); 
+    return true;
+  };
+
+  const logout = () => { setCurrentUser(null); navigate('login'); };
+  
+  const addTransaction = (userId, description, amount, type, fee = 0) => {
+      const newTransaction = { id: Date.now(), userId, date: new Date().toISOString(), description, amount, type, fee };
+      setTransactions(prev => [newTransaction, ...prev]);
+      return newTransaction;
+  };
+
+  const updateUserBalance = (userId, newBalance) => {
+      setUsers(users.map(u => u.id === userId ? { ...u, balance: newBalance } : u));
+      if (currentUser && currentUser.id === userId) { setCurrentUser(prev => ({ ...prev, balance: newBalance })); }
+  };
+
+  const executeTransaction = (txData) => {
+      const { type, amount, description, recipientId, fee = 0, details } = txData;
+      const totalDebit = amount + fee;
+      if (totalDebit > currentUser.balance) { alert("Saldo tidak mencukupi."); return false; }
+      
+      const newSenderBalance = currentUser.balance - totalDebit;
+      updateUserBalance(currentUser.id, newSenderBalance);
+
+      if (type === 'transfer' && recipientId) {
+          const recipient = users.find(u => u.id === recipientId);
+          if (recipient) {
+              const newRecipientBalance = recipient.balance + amount;
+              updateUserBalance(recipientId, newRecipientBalance);
+              addTransaction(recipientId, `Diterima dari ${currentUser.name}`, amount, 'credit');
+              addNotification(recipientId, 'Transfer Diterima', `Anda menerima transfer sebesar ${formatCurrency(amount)} dari ${currentUser.name}.`);
+          }
+      }
+      
+      const tx = addTransaction(currentUser.id, description, -amount, 'debit', fee);
+      addNotification(currentUser.id, 'Transaksi Keluar', `Transaksi "${description}" sebesar ${formatCurrency(amount)} berhasil.`);
+      
+      let finalDetails = { ...details };
+      if (details?.service === 'PLN Prabayar') {
+          finalDetails.token = Array.from({ length: 5 }, () => Math.floor(1000 + Math.random() * 9000)).join(' - ');
+      }
+
+      setLastReceipt({ 
+          ...tx, 
+          type,
+          sender: currentUser, 
+          details: {
+              ...finalDetails,
+              recipient: users.find(u => u.id === recipientId) || (type === 'transfer' ? { name: 'Bank Lain', accountNumber: details.recipientAccount } : null)
+          },
+          amount: amount 
+      });
+      return true;
+  };
+
+  const verifyPinAndExecute = (pin) => {
+      if (pin !== currentUser.pin) {
+          alert("PIN salah!");
+          return { success: false };
+      }
+      if (pendingTransaction) {
+          const result = executeTransaction(pendingTransaction);
+          if(result) {
+            setPendingTransaction(null);
+          }
+          return { success: result };
+      }
+      return { success: false };
+  };
+
+  const initiateTransaction = (txData) => {
+      setPendingTransaction(txData);
+  };
+
+  const deposit = (amount) => {
+      if (amount <= 0) return;
+      const newBalance = currentUser.balance + amount;
+      updateUserBalance(currentUser.id, newBalance);
+      addTransaction(currentUser.id, "Isi Saldo", amount, 'credit');
+      addNotification(currentUser.id, 'Deposit Berhasil', `Saldo sebesar ${formatCurrency(amount)} telah ditambahkan.`);
+  };
+
+  const value = {
+    users, currentUser, transactions, error, currentView, lastReceipt, pendingTransaction, notifications,
+    login, logout, register, navigate, deposit,
+    setLastReceipt, initiateTransaction, verifyPinAndExecute, setPendingTransaction,
+    markNotificationsAsRead
+  };
+
+  return <BankingContext.Provider value={value}>{children}</BankingContext.Provider>;
+};
+
+// --- HELPER COMPONENTS ---
+const formatCurrency = (amount) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+const formatDate = (dateString) => new Date(dateString).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+
+const Modal = ({ isOpen, onClose, title, children }) => {
+    if (!isOpen) return null;
+    return (<div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex justify-center items-center p-4 animate-fade-in"><div className="bg-white rounded-lg shadow-xl w-full max-w-md"><div className="p-4 border-b flex justify-between items-center"><h3 className="text-lg font-semibold text-gray-800">{title}</h3>{onClose && <button onClick={onClose} className="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>}</div><div className="p-6">{children}</div></div></div>);
+};
+
+// --- FEATURE MODALS ---
+const ProcessingModal = ({ isOpen }) => (<Modal isOpen={isOpen} title="Memproses Transaksi"><div className="flex flex-col items-center justify-center space-y-4 p-4"><ClockIcon className="w-16 h-16 text-orange-500 animate-spin" /><p className="text-lg font-semibold text-gray-700">Transaksi sedang di proses verifikasi.</p><p className="text-sm text-gray-500">Harap tunggu beberapa saat.</p></div></Modal>);
+const PinModal = ({ isOpen, onClose, onSubmit }) => {
+    const [pin, setPin] = useState('');
+    const handleSubmit = (e) => { e.preventDefault(); onSubmit(pin); setPin(''); };
+    return (<Modal isOpen={isOpen} onClose={onClose} title="Masukkan PIN Transaksi"><form onSubmit={handleSubmit}><div className="mb-4 text-center"><label htmlFor="pin" className="block text-sm font-medium text-gray-700 mb-2">Masukkan 6 digit PIN Anda</label><input type="password" id="pin" value={pin} onChange={(e) => setPin(e.target.value)} maxLength="6" className="w-48 text-center tracking-[1em] text-2xl p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" required /></div><button type="submit" className="w-full bg-orange-600 text-white py-2 px-4 rounded-md hover:bg-orange-700">Konfirmasi</button></form></Modal>);
+};
+const DepositModal = ({ isOpen, onClose }) => {
+    const { deposit } = useContext(BankingContext);
+    const [step, setStep] = useState(1); const [amount, setAmount] = useState(''); const [uniqueCode, setUniqueCode] = useState(0);
+    const handleNext = () => { if (parseFloat(amount) > 0) { setUniqueCode(Math.floor(100 + Math.random() * 900)); setStep(2); } else { alert("Masukkan jumlah yang valid."); } };
+    const handleConfirm = () => { deposit(parseFloat(amount)); handleClose(); };
+    const handleClose = () => { setStep(1); setAmount(''); setUniqueCode(0); onClose(); }
+    return (<Modal isOpen={isOpen} onClose={handleClose} title="Isi Saldo">{step === 1 && (<div className="space-y-4"><div className="text-sm p-3 bg-blue-50 rounded-lg"><p className="font-semibold">Silakan transfer ke rekening berikut:</p><p>Bank: <span className="font-bold">Bank ABC</span></p><p>No. Rekening: <span className="font-bold">123 456 7890</span></p><p>Atas Nama: <span className="font-bold">PT Mete Perbankan Indonesia</span></p></div><div><label htmlFor="deposit-amount" className="block text-sm font-medium text-gray-700 mb-1">Jumlah Setoran</label><input type="number" id="deposit-amount" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" placeholder="e.g., 500000" min="1" required /></div><button onClick={handleNext} className="w-full bg-orange-600 text-white py-2 px-4 rounded-md hover:bg-orange-700">Lanjut</button></div>)}{step === 2 && (<div className="space-y-4 text-center"><p className="text-gray-600">Untuk mempermudah verifikasi, mohon transfer sejumlah:</p><p className="text-3xl font-bold text-orange-600 bg-orange-50 py-4 rounded-lg">{formatCurrency(parseFloat(amount) + uniqueCode)}</p><p className="text-xs text-gray-500">Jumlah ini termasuk <span className="font-bold">{formatCurrency(parseFloat(amount))}</span> dan kode unik <span className="font-bold">{uniqueCode}</span>.</p><div className="flex space-x-2 pt-4"><button onClick={() => setStep(1)} className="w-full bg-gray-200 py-2 px-4 rounded-md">Kembali</button><button onClick={handleConfirm} className="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700">Saya Sudah Transfer</button></div></div>)}</Modal>);
+};
+const WithdrawModal = ({ isOpen, onClose }) => {
+    const { initiateTransaction } = useContext(BankingContext);
+    const [bank, setBank] = useState('MeteBank'); const [accountNumber, setAccountNumber] = useState(''); const [amount, setAmount] = useState('');
+    const handleSubmit = (e) => { e.preventDefault(); const numAmount = parseFloat(amount); if (numAmount > 0) { initiateTransaction({ type: 'withdraw', amount: numAmount, description: `Tarik Saldo ke ${bank}`, fee: ADMIN_FEE_DEFAULT, details: { bank, accountNumber } }); onClose(); setBank('MeteBank'); setAccountNumber(''); setAmount(''); } };
+    return (<Modal isOpen={isOpen} onClose={onClose} title="Tarik Saldo"><form onSubmit={handleSubmit}><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Bank Tujuan</label><select value={bank} onChange={e => setBank(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500"><option>MeteBank</option><option>Bank ABC</option><option>Bank XYZ</option></select></div><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Nomor Rekening Tujuan</label><input type="text" value={accountNumber} onChange={e => setAccountNumber(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" required /></div><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Jumlah Tarik</label><input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" min="1" required /></div><button type="submit" className="w-full bg-orange-600 text-white py-2 px-4 rounded-md hover:bg-orange-700">Lanjut</button></form></Modal>);
+};
+const TransferModal = ({ isOpen, onClose }) => {
+    const { users, initiateTransaction } = useContext(BankingContext);
+    const [bank, setBank] = useState('MeteBank'); const [accountNumber, setAccountNumber] = useState(''); const [amount, setAmount] = useState('');
+    const handleSubmit = (e) => { e.preventDefault(); let recipient = users.find(u => u.accountNumber === accountNumber); if (!recipient && bank === 'MeteBank') { alert("Nomor rekening MeteBank tidak ditemukan."); return; } if (!recipient) { recipient = { id: null, name: 'Bank Lain', accountNumber: accountNumber }; } const fee = bank === 'MeteBank' ? 0 : ADMIN_FEE_DEFAULT; initiateTransaction({ type: 'transfer', amount: parseFloat(amount), description: `Transfer ke ${recipient.name || accountNumber}`, recipientId: recipient.id, fee, details: { recipientAccount: recipient.accountNumber, bank } }); onClose(); setAccountNumber(''); setAmount(''); };
+    return (<Modal isOpen={isOpen} onClose={onClose} title="Transfer Dana"><form onSubmit={handleSubmit}><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Bank Tujuan</label><select value={bank} onChange={e => setBank(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500"><option>MeteBank</option><option>Bank ABC</option><option>Bank XYZ</option></select></div><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Nomor Rekening</label><input type="text" value={accountNumber} onChange={e => setAccountNumber(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" required /></div><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Jumlah</label><input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" min="1" required /></div><button type="submit" className="w-full bg-teal-600 text-white py-2 px-4 rounded-md hover:bg-teal-700">Lanjut</button></form></Modal>);
+};
+const ReceiptModal = ({ receipt, onClose }) => {
+    if (!receipt) return null;
+    const { type, sender, details, amount, fee, date, id } = receipt;
+    const renderDetails = () => {
+        switch (type) {
+            case 'transfer': return (<><div><h5 className="font-bold">Pengirim</h5><p>{sender.name} ({sender.accountNumber})</p></div><div><h5 className="font-bold">Penerima</h5><p>{details.recipient.name} ({details.recipient.accountNumber})</p></div></>);
+            case 'qris': return (<><div><h5 className="font-bold">Pembayaran Ke</h5><p>{details.merchantName}</p></div></>);
+            case 'topup': case 'emoney': return (<><div><h5 className="font-bold">Layanan</h5><p>{details.service}</p></div><div><h5 className="font-bold">Nomor Tujuan</h5><p>{details.number}</p></div>{details.token && <div className="mt-2 pt-2 border-t"><h5 className="font-bold">Token Listrik</h5><p className="font-mono text-lg tracking-widest bg-gray-100 p-2 rounded">{details.token}</p></div>}</>);
+            default: return null;
+        }
+    };
+    return (<Modal isOpen={true} onClose={onClose} title="Bukti Transaksi"><div className="space-y-4"><div className="text-center"><CheckCircleIcon className="w-16 h-16 text-green-500 mx-auto" /><h4 className="text-xl font-bold text-gray-800 mt-2">Transaksi Berhasil</h4><p className="text-gray-500">{formatDate(date)}</p></div><div className="border-t border-b border-gray-200 py-4 space-y-2"><div className="flex justify-between"><span className="text-gray-500">Jumlah Transaksi</span><span className="font-semibold text-gray-800">{formatCurrency(amount)}</span></div><div className="flex justify-between"><span className="text-gray-500">Biaya Admin</span><span className="font-semibold text-gray-800">{formatCurrency(fee)}</span></div><div className="flex justify-between text-lg"><span className="font-bold text-gray-600">Total</span><span className="font-bold text-orange-600">{formatCurrency(amount + fee)}</span></div><div className="flex justify-between pt-2 border-t mt-2"><span className="text-gray-500">No. Transaksi</span><span className="font-mono text-xs text-gray-600">{id}</span></div></div><div className="space-y-3">{renderDetails()}</div><button onClick={onClose} className="w-full bg-orange-600 text-white py-2 px-4 rounded-md hover:bg-orange-700">Selesai</button></div></Modal>);
+};
+const TopUpModal = ({ isOpen, onClose }) => {
+    const { initiateTransaction } = useContext(BankingContext);
+    const [service, setService] = useState('pulsa'); const [number, setNumber] = useState(''); const [amount, setAmount] = useState('');
+    const [eWallet, setEWallet] = useState('DANA');
+    const handleSubmit = (e) => { e.preventDefault(); const numAmount = parseFloat(amount); let finalService = service.replace('_', ' '); if (service === 'e-wallet') { finalService = eWallet; } const description = `Top Up ${finalService} ${number}`; initiateTransaction({ type: 'topup', amount: numAmount, description, fee: 0, details: { service: finalService, number } }); onClose(); setNumber(''); setAmount(''); };
+    const services = { 'Pulsa': 'pulsa', 'E-Wallet': 'e-wallet', 'PLN Prabayar': 'pln_prabayar', 'PLN Pascabayar': 'pln_pascabayar' };
+    const eWallets = ['DANA', 'GoPay', 'OVO', 'ShopeePay'];
+    return (<Modal isOpen={isOpen} onClose={onClose} title="Top Up & Tagihan"><form onSubmit={handleSubmit}><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Layanan</label><select value={service} onChange={e => setService(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500">{Object.entries(services).map(([label, value]) => <option key={value} value={value}>{label}</option>)}</select></div>{service === 'e-wallet' && (<div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Pilih E-Wallet</label><div className="grid grid-cols-2 gap-2">{eWallets.map(w => <button type="button" key={w} onClick={() => setEWallet(w)} className={`p-2 rounded-md border-2 ${eWallet === w ? 'border-orange-500 bg-orange-50' : 'border-gray-200'}`}>{w}</button>)}</div></div>)}<div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">{service.includes('pln') ? 'ID Pelanggan' : 'Nomor HP'}</label><input type="text" value={number} onChange={e => setNumber(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" required /></div><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Nominal</label><input type="number" value={amount} onChange={e => setAmount(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" min="1" required /></div><button type="submit" className="w-full bg-orange-600 text-white py-2 px-4 rounded-md hover:bg-orange-700">Lanjut</button></form></Modal>);
+};
+const EMoneyModal = ({ isOpen, onClose }) => {
+    const { initiateTransaction } = useContext(BankingContext);
+    const [eMoney, setEMoney] = useState('BNI TapCash'); const [cardNumber, setCardNumber] = useState(''); const [amount, setAmount] = useState('');
+    const handleSubmit = (e) => { e.preventDefault(); const numAmount = parseFloat(amount); const description = `Top Up ${eMoney} ${cardNumber}`; initiateTransaction({ type: 'emoney', amount: numAmount, description, fee: ADMIN_FEE_EMONEY, details: { service: eMoney, number: cardNumber } }); onClose(); setCardNumber(''); setAmount(''); };
+    const eMoneys = ['BNI TapCash', 'BRIZZI', 'Mandiri e-Money', 'Flazz BCA'];
+    return (<Modal isOpen={isOpen} onClose={onClose} title="Top Up E-Money"><form onSubmit={handleSubmit}><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Pilih E-Money</label><div className="grid grid-cols-2 gap-2">{eMoneys.map(m => <button type="button" key={m} onClick={() => setEMoney(m)} className={`p-2 rounded-md border-2 ${eMoney === m ? 'border-orange-500 bg-orange-50' : 'border-gray-200'}`}>{m}</button>)}</div></div><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Nomor Kartu</label><input type="text" value={cardNumber} onChange={e => setCardNumber(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" required /></div><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Nominal</label><input type="number" value={amount} onChange={e => setAmount(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" min="1" required /></div><p className="text-xs text-center text-gray-500 mb-4">Transaksi ini akan dikenakan biaya admin sebesar {formatCurrency(ADMIN_FEE_EMONEY)}</p><button type="submit" className="w-full bg-orange-600 text-white py-2 px-4 rounded-md hover:bg-orange-700">Lanjut</button></form></Modal>);
+};
+const QrisModal = ({ isOpen, onClose }) => {
+    const { initiateTransaction } = useContext(BankingContext);
+    const [amount, setAmount] = useState('');
+    const handleSubmit = (e) => { e.preventDefault(); const numAmount = parseFloat(amount); initiateTransaction({ type: 'qris', amount: numAmount, description: 'Pembayaran QRIS ke Merchant A', fee: 0, details: { merchantName: 'Merchant A' } }); onClose(); setAmount(''); };
+    return (<Modal isOpen={isOpen} onClose={onClose} title="Pembayaran Qris"><div className="text-center mb-4"><p className="text-gray-600">Pindai kode QR untuk pembayaran.</p><div className="flex justify-center p-4 bg-white rounded-lg"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=MERCHANT_A" alt="Contoh Kode QR" className="rounded-lg shadow-md" /></div><p className="font-semibold mt-2">Merchant A</p></div><form onSubmit={handleSubmit}><div className="mb-4"><label className="block text-sm font-medium text-gray-700 mb-1">Jumlah Pembayaran</label><input type="number" value={amount} onChange={e => setAmount(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" min="1" required /></div><button type="submit" className="w-full bg-orange-600 text-white py-2 px-4 rounded-md hover:bg-orange-700">Bayar</button></form></Modal>);
+};
+const ProfileInfoModal = ({ isOpen, onClose }) => {
+    const { currentUser } = useContext(BankingContext);
+    return (<Modal isOpen={isOpen} onClose={onClose} title="Profil Saya"><div className="space-y-3"><div className="flex justify-between"><span className="text-gray-500">Nama</span><span className="font-semibold">{currentUser.name}</span></div><div className="flex justify-between"><span className="text-gray-500">No. HP</span><span className="font-semibold">{currentUser.phone}</span></div><div className="flex justify-between"><span className="text-gray-500">Email</span><span className="font-semibold">{currentUser.email}</span></div></div></Modal>);
+}
+
+// --- LAYOUT & SCREENS ---
+const AuthScreen = ({ children }) => (<div className="min-h-screen bg-gray-100 flex flex-col justify-center items-center p-4"><div className="w-full max-w-md"><div className="text-center mb-8"><h1 className="text-4xl font-bold text-orange-600">MeteBank</h1><p className="text-gray-500 mt-2">Solusi perbankan komunitas Anda.</p></div><div className="bg-white p-8 rounded-xl shadow-lg">{children}</div></div></div>);
+const LoginScreen = () => {
+  const { login, error, navigate } = useContext(BankingContext);
+  const [username, setUsername] = useState(''); const [password, setPassword] = useState('');
+  const handleLogin = (e) => { e.preventDefault(); login(username, password); };
+  return (<AuthScreen><form onSubmit={handleLogin}><div className="mb-4"><label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="username">Username</label><div className="relative"><UserCircleIcon className="absolute inset-y-0 left-0 pl-3 h-full w-5 text-gray-400" /><input id="username" type="text" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" placeholder="e.g., budi" required /></div></div><div className="mb-6"><label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="password">Password</label><div className="relative"><LockClosedIcon className="absolute inset-y-0 left-0 pl-3 h-full w-5 text-gray-400" /><input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-orange-500 focus:border-orange-500" placeholder="password123" required /></div></div>{error && <p className="text-red-500 text-xs italic mb-4">{error}</p>}<div className="flex items-center justify-between"><button type="submit" className="w-full bg-orange-600 text-white font-bold py-3 px-4 rounded-md hover:bg-orange-700">Login</button></div></form><div className="text-center mt-4"><button onClick={() => alert('Fitur Lupa Password sedang dikembangkan.')} className="text-sm font-medium text-orange-600 hover:text-orange-500">Lupa Password?</button></div><p className="text-center text-sm text-gray-600 mt-6">Belum punya akun? <button onClick={() => navigate('register')} className="font-medium text-orange-600 hover:text-orange-500">Daftar</button></p></AuthScreen>);
+};
+const RegistrationScreen = () => {
+    const { register, error, navigate } = useContext(BankingContext);
+    const [step, setStep] = useState(1); const [formData, setFormData] = useState({ name: '', birthPlace: '', birthDate: '', email: '', phone: '', address: '', city: '', province: '', zip: '', ktpPhoto: null, selfiePhoto: null, username: '', password: '', pin: '' });
+    const handleChange = (e) => { const { name, value, files } = e.target; setFormData(prev => ({ ...prev, [name]: files ? files[0] : value })); };
+    const handleRegister = (e) => { e.preventDefault(); register(formData); };
+    return (<AuthScreen><h2 className="text-xl font-bold text-center text-gray-800 mb-2">Buka Rekening Baru</h2><p className="text-center text-gray-500 mb-6">Langkah {step} dari 4</p><form onSubmit={handleRegister} className="max-h-[60vh] overflow-y-auto px-2">{step === 1 && (<div className="space-y-4 animate-fade-in"><h3>Data Pribadi</h3><input name="name" value={formData.name} onChange={handleChange} placeholder="Nama Lengkap" required className="w-full px-3 py-2 border rounded-md" /><input name="birthPlace" value={formData.birthPlace} onChange={handleChange} placeholder="Tempat Lahir" required className="w-full px-3 py-2 border rounded-md" /><input name="birthDate" type="date" value={formData.birthDate} onChange={handleChange} placeholder="Tanggal Lahir" required className="w-full px-3 py-2 border rounded-md" /><input name="email" type="email" value={formData.email} onChange={handleChange} placeholder="Email" required className="w-full px-3 py-2 border rounded-md" /><input name="phone" type="tel" value={formData.phone} onChange={handleChange} placeholder="Nomor Telepon" required className="w-full px-3 py-2 border rounded-md" /></div>)}{step === 2 && (<div className="space-y-4 animate-fade-in"><h3>Alamat</h3><input name="address" value={formData.address} onChange={handleChange} placeholder="Alamat Lengkap" required className="w-full px-3 py-2 border rounded-md" /><input name="city" value={formData.city} onChange={handleChange} placeholder="Kota" required className="w-full px-3 py-2 border rounded-md" /><input name="province" value={formData.province} onChange={handleChange} placeholder="Provinsi" required className="w-full px-3 py-2 border rounded-md" /><input name="zip" value={formData.zip} onChange={handleChange} placeholder="Kode Pos" required className="w-full px-3 py-2 border rounded-md" /></div>)}{step === 3 && (<div className="space-y-4 animate-fade-in"><h3>Unggah Dokumen</h3><div><label className="block text-sm font-medium">Foto KTP</label><input name="ktpPhoto" type="file" onChange={handleChange} required className="w-full text-sm" /></div><div><label className="block text-sm font-medium">Foto Selfie dengan KTP</label><input name="selfiePhoto" type="file" onChange={handleChange} required className="w-full text-sm" /></div></div>)}{step === 4 && (<div className="space-y-4 animate-fade-in"><h3>Info Akun</h3><input name="username" value={formData.username} onChange={handleChange} placeholder="Username" required className="w-full px-3 py-2 border rounded-md" /><input name="password" type="password" value={formData.password} onChange={handleChange} placeholder="Password" required className="w-full px-3 py-2 border rounded-md" /><input name="pin" type="password" value={formData.pin} onChange={handleChange} placeholder="Buat 6 Digit PIN" maxLength="6" required className="w-full px-3 py-2 border rounded-md" /></div>)}{error && <p className="text-red-500 text-xs italic my-4">{error}</p>}<div className="flex justify-between mt-6">{step > 1 ? <button type="button" onClick={() => setStep(s => s - 1)} className="bg-gray-200 py-2 px-4 rounded-md">Kembali</button> : <div/>}{step < 4 ? <button type="button" onClick={() => setStep(s => s + 1)} className="bg-orange-600 text-white py-2 px-4 rounded-md">Lanjut</button> : <button type="submit" className="bg-orange-600 text-white py-2 px-4 rounded-md">Daftar</button>}</div></form><p className="text-center text-sm text-gray-600 mt-6">Sudah punya akun? <button onClick={() => navigate('login')} className="font-medium text-orange-600 hover:text-orange-500">Login</button></p></AuthScreen>);
+};
+
+const TopBar = ({ onProfileClick, onNotificationClick, hasUnreadNotifications }) => {
+    const { currentUser } = useContext(BankingContext);
+    return (<div className="flex justify-between items-center p-4"><div className="flex items-center"><h1 className="text-xl font-bold text-gray-800">Hai, <span className="text-orange-600">{currentUser.name.split(' ')[0]}</span>!</h1></div><div className="flex items-center space-x-4"><button onClick={onNotificationClick} className="relative text-gray-500 hover:text-orange-600"><BellIcon className="w-6 h-6" />{hasUnreadNotifications && <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />}</button><button onClick={onProfileClick} className="text-gray-500 hover:text-orange-600"><UserCircleIcon className="w-7 h-7" /></button></div></div>);
+};
+const ProfileDropdown = ({ isOpen, onLogout, onProfileInfoClick }) => {
+    if (!isOpen) return null;
+    const menuItems = [ { label: "Profil Saya", action: onProfileInfoClick }, { label: "Keamanan & Info Login", action: () => alert("Fitur Keamanan sedang dikembangkan.") }, { label: "Kebijakan Privasi", action: () => alert("Halaman Kebijakan Privasi akan segera hadir.") }, { label: "Hubungi CS", action: () => alert("Hubungi CS di cs@metebank.com") }, ];
+    return (<div className="absolute top-16 right-4 w-64 bg-white rounded-lg shadow-xl z-50 animate-fade-in-down"><ul className="p-2"> {menuItems.map(item => <li key={item.label}><button onClick={item.action} className="w-full text-left px-4 py-2 text-gray-700 rounded-md hover:bg-gray-100">{item.label}</button></li>)}<li><hr className="my-2" /></li><li><button onClick={onLogout} className="w-full text-left px-4 py-2 text-red-600 rounded-md hover:bg-red-50">Logout</button></li></ul></div>);
+};
+const NotificationDropdown = ({ isOpen, notifications, onClear }) => {
+    if (!isOpen) return null;
+    return (<div className="absolute top-16 right-4 w-80 max-h-96 overflow-y-auto bg-white rounded-lg shadow-xl z-50 animate-fade-in-down"><div className="p-3 flex justify-between items-center border-b"><h3 className="font-bold">Notifikasi</h3><button onClick={onClear} className="text-sm text-orange-600 hover:underline">Tandai semua dibaca</button></div><ul className="divide-y divide-gray-100">{notifications.length > 0 ? (notifications.map(n => (<li key={n.id} className={`p-3 ${!n.read ? 'bg-orange-50' : ''}`}><p className="font-bold text-sm">{n.title}</p><p className="text-sm text-gray-600">{n.message}</p><p className="text-xs text-gray-400 mt-1">{formatDate(n.date)}</p></li>))) : (<li className="p-4 text-center text-sm text-gray-500">Tidak ada notifikasi.</li>)}</ul></div>);
+};
+const BerandaTab = ({ onAction, onTransactionClick }) => {
+    const { currentUser, transactions } = useContext(BankingContext);
+    const actionButtons = [ { id: 'transfer', label: 'Transfer', icon: ArrowPathRoundedSquareIcon }, { id: 'qris', label: 'Qris', icon: QrCodeIcon }, { id: 'topup', label: 'Top Up', icon: WalletIcon }, { id: 'emoney', label: 'E-Money', icon: CreditCardIcon }, ];
+    const recentTransactions = useMemo(() => transactions.filter(t => t.userId === currentUser.id).slice(0, 3), [transactions, currentUser]);
+    return (<div className="p-4 space-y-6"><div className="bg-gradient-to-br from-orange-500 to-amber-500 text-white p-6 rounded-xl shadow-lg flex justify-between items-center"><div><p className="text-lg text-orange-100">Saldo Saat Ini</p><p className="text-4xl font-bold tracking-tight mt-1">{formatCurrency(currentUser.balance)}</p><p className="text-md text-orange-200 mt-3">No. Rek: {currentUser.accountNumber}</p></div><div className="flex space-x-2"><button onClick={() => onAction('deposit')} className="flex flex-col items-center bg-white/20 hover:bg-white/30 text-white font-semibold py-2 px-3 rounded-lg text-sm"><ArrowUpTrayIcon className="w-6 h-6"/><span className="mt-1 text-xs">Isi Saldo</span></button><button onClick={() => onAction('withdraw')} className="flex flex-col items-center bg-white/20 hover:bg-white/30 text-white font-semibold py-2 px-3 rounded-lg text-sm"><ArrowDownTrayIcon className="w-6 h-6"/><span className="mt-1 text-xs">Tarik Saldo</span></button></div></div><div className="bg-white p-4 rounded-xl shadow"><h3 className="font-bold text-lg text-gray-800 mb-4">Layanan</h3><div className="grid grid-cols-4 gap-3 text-center">{actionButtons.map(btn => (<button key={btn.id} onClick={() => onAction(btn.id)} className="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-300"><div className="bg-orange-50 text-orange-600 w-12 h-12 rounded-full flex items-center justify-center mx-auto"><btn.icon className="w-6 h-6" /></div><p className="text-xs font-semibold text-gray-700 mt-2">{btn.label}</p></button>))}</div></div><div className="bg-white p-4 rounded-xl shadow"><div className="flex justify-between items-center mb-2"><h3 className="font-bold text-lg text-gray-800">Transaksi Terakhir</h3><button onClick={onTransactionClick} className="text-sm font-semibold text-orange-600 hover:underline">Lihat Semua</button></div><ul className="divide-y divide-gray-200">{recentTransactions.length > 0 ? recentTransactions.map(tx => (<li key={tx.id} className="py-3 flex justify-between items-center"><div className="flex-grow"><p className="font-medium text-gray-800 text-sm">{tx.description}</p><p className="text-xs text-gray-500">{formatDate(tx.date)}</p></div><p className={`font-semibold shrink-0 ml-4 text-sm ${tx.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>{formatCurrency(tx.amount)}</p></li>)) : <li className="py-3 text-center text-sm text-gray-500">Belum ada transaksi.</li>}</ul></div></div>);
+};
+const RiwayatTransaksiTab = () => {
+    const { transactions, currentUser } = useContext(BankingContext);
+    const userTransactions = useMemo(() => transactions.filter(t => t.userId === currentUser.id).sort((a, b) => new Date(b.date) - new Date(a.date)), [transactions, currentUser]);
+    return (<div className="p-4"><div className="bg-white rounded-lg shadow overflow-hidden"><ul className="divide-y divide-gray-200">{userTransactions.length > 0 ? (userTransactions.map(tx => (<li key={tx.id} className="p-4 flex justify-between items-center"><div className="flex-grow"><p className="font-medium text-gray-800">{tx.description}</p><p className="text-sm text-gray-500">{formatDate(tx.date)}</p></div><p className={`font-semibold shrink-0 ml-4 ${tx.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>{formatCurrency(tx.amount)}</p></li>))) : (<li className="p-4 text-center text-gray-500">Belum ada transaksi.</li>)}</ul></div></div>);
+};
+const ProdukTab = ({ onOpenAccount }) => {
+    const products = [ { icon: FaceSmileIcon, title: "Tabungan Anak", desc: "Ayo menabung sejak dini! Setoran awal ringan dan bebas biaya admin.", features: ["Setoran Awal Rp 20.000", "Bebas Biaya Admin", "Kartu Debit Lucu"] }, { icon: BuildingLibraryIcon, title: "Tabungan Utama", desc: "Solusi tabungan harian Anda dengan bunga kompetitif dan akses mudah.", features: ["Bunga Kompetitif", "Akses Mobile Banking", "Gratis Tarik Tunai"] }, { icon: BriefcaseIcon, title: "Tabungan Bisnis", desc: "Kembangkan usaha Anda dengan limit transaksi tinggi dan layanan prioritas.", features: ["Limit Transfer Tinggi", "Layanan Prioritas", "Laporan Keuangan Bulanan"] }, ];
+    return (<div className="p-4 space-y-4">{products.map(p => (<div key={p.title} className="bg-white p-4 rounded-xl shadow"><div className="flex items-start space-x-4"><div className="bg-orange-50 text-orange-600 p-3 rounded-lg"><p.icon className="w-6 h-6" /></div><div><h4 className="font-bold text-lg text-gray-800">{p.title}</h4><p className="text-sm text-gray-600">{p.desc}</p><ul className="mt-2 text-xs text-gray-500 list-disc list-inside"> {p.features.map(f => <li key={f}>{f}</li>)} </ul></div></div><button onClick={onOpenAccount} className="w-full mt-4 bg-orange-100 text-orange-800 font-bold py-2 rounded-lg text-sm hover:bg-orange-200">Buka Rekening</button></div>))}</div>);
+};
+
+const DashboardScreen = () => {
+  const { currentUser, logout, lastReceipt, setLastReceipt, pendingTransaction, setPendingTransaction, verifyPinAndExecute, notifications, markNotificationsAsRead, navigate } = useContext(BankingContext);
+  const [activeTab, setActiveTab] = useState('beranda'); const [activeModal, setActiveModal] = useState(null); const [profileOpen, setProfileOpen] = useState(false); const [notificationOpen, setNotificationOpen] = useState(false); const [isProcessing, setIsProcessing] = useState(false);
+  const userNotifications = useMemo(() => notifications.filter(n => n.userId === currentUser.id), [notifications, currentUser]);
+  const hasUnreadNotifications = useMemo(() => userNotifications.some(n => !n.read), [userNotifications]);
+  const handleAction = (actionId) => { setActiveModal(actionId); };
+  useEffect(() => { if(pendingTransaction) { setActiveModal('pin'); } }, [pendingTransaction]);
+  const handlePinSubmit = (pin) => { setActiveModal(null); setIsProcessing(true); setTimeout(() => { const { success } = verifyPinAndExecute(pin); setIsProcessing(false); if (!success && pendingTransaction) { setPendingTransaction(null); } }, 1500); };
+  const handleNotificationClick = () => { setNotificationOpen(!notificationOpen); if(!notificationOpen) { markNotificationsAsRead(currentUser.id); } };
+  const handleProfileInfoClick = () => { setProfileOpen(false); setActiveModal('profileInfo'); };
+  return (<div className="bg-gray-50 min-h-screen"><TopBar onProfileClick={() => setProfileOpen(!profileOpen)} onNotificationClick={handleNotificationClick} hasUnreadNotifications={hasUnreadNotifications} /><ProfileDropdown isOpen={profileOpen} onLogout={() => { setProfileOpen(false); logout(); }} onProfileInfoClick={handleProfileInfoClick} /><NotificationDropdown isOpen={notificationOpen} notifications={userNotifications} onClear={() => markNotificationsAsRead(currentUser.id)} /><div className="border-b border-gray-200"><nav className="-mb-px flex justify-around" aria-label="Tabs"><button onClick={() => setActiveTab('beranda')} className={`w-1/3 py-4 px-1 text-center border-b-2 font-medium text-sm ${activeTab === 'beranda' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>Beranda</button><button onClick={() => setActiveTab('riwayat')} className={`w-1/3 py-4 px-1 text-center border-b-2 font-medium text-sm ${activeTab === 'riwayat' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>Riwayat</button><button onClick={() => setActiveTab('produk')} className={`w-1/3 py-4 px-1 text-center border-b-2 font-medium text-sm ${activeTab === 'produk' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}>Produk</button></nav></div><main>{activeTab === 'beranda' && <BerandaTab onAction={handleAction} onTransactionClick={() => setActiveTab('riwayat')} />}{activeTab === 'riwayat' && <RiwayatTransaksiTab />}{activeTab === 'produk' && <ProdukTab onOpenAccount={() => navigate('register')} />}</main><DepositModal isOpen={activeModal === 'deposit'} onClose={() => setActiveModal(null)} /><WithdrawModal isOpen={activeModal === 'withdraw'} onClose={() => setActiveModal(null)} /><TransferModal isOpen={activeModal === 'transfer'} onClose={() => setActiveModal(null)} /><QrisModal isOpen={activeModal === 'qris'} onClose={() => setActiveModal(null)} /><TopUpModal isOpen={activeModal === 'topup'} onClose={() => setActiveModal(null)} /><EMoneyModal isOpen={activeModal === 'emoney'} onClose={() => setActiveModal(null)} /><ProfileInfoModal isOpen={activeModal === 'profileInfo'} onClose={() => setActiveModal(null)} /><ProcessingModal isOpen={isProcessing} /><PinModal isOpen={activeModal === 'pin'} onClose={() => {setActiveModal(null); setPendingTransaction(null);}} onSubmit={handlePinSubmit} />{lastReceipt && <ReceiptModal receipt={lastReceipt} onClose={() => setLastReceipt(null)} />}</div>);
+};
+
+// --- APP CONTAINER ---
+export default function App() { return (<BankingProvider><Main /></BankingProvider>); }
+const Main = () => {
+    const { currentView } = useContext(BankingContext);
+    switch(currentView) {
+        case 'login': return <LoginScreen />;
+        case 'register': return <RegistrationScreen />;
+        case 'dashboard': return <DashboardScreen />;
+        default: return <LoginScreen />;
+    }
+}
+
